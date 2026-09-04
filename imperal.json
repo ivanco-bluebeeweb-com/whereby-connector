@@ -1,0 +1,589 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.13.1",
+  "app_id": "whereby-connector",
+  "version": "0.1.0",
+  "name": "Whereby",
+  "description": "Comprehensive Whereby connector: generate video meeting rooms, manage participant capacity, and inspect room lifecycle via Whereby API v1.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "whereby:manage"
+  ],
+  "tools": [
+    {
+      "name": "connect_whereby",
+      "description": "Connect your own Whereby account by saving your API Key.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:connection"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "Friendly connection label, e.g. Acme Whereby.",
+            "title": "Label",
+            "type": "string"
+          },
+          "api_key": {
+            "description": "Whereby API Key (starts with ey...).",
+            "title": "Api Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "ConnectWherebyParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "description": "Connection ID",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Connection label",
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "default": "connected",
+            "description": "Connection status",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ConnectResult",
+        "type": "object"
+      },
+      "event": "whereby-connector.connect_whereby",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    },
+    {
+      "name": "list_connections",
+      "description": "List connected Whereby accounts without exposing API keys.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "description": "Empty parameter model.",
+        "properties": {},
+        "title": "NoParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WherebyConnection": {
+            "properties": {
+              "id": {
+                "description": "Connection ID",
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "description": "Connection label",
+                "title": "Label",
+                "type": "string"
+              },
+              "created_at": {
+                "description": "Connection timestamp",
+                "title": "Created At",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "created_at"
+            ],
+            "title": "WherebyConnection",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/$defs/WherebyConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "title": "ConnectionList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    },
+    {
+      "name": "disconnect_whereby",
+      "description": "Disconnect a Whereby account.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "delete:connection"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "description": "Connection ID to remove.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id"
+        ],
+        "title": "DisconnectWherebyParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "status": {
+            "description": "Status",
+            "title": "Status",
+            "type": "string"
+          },
+          "meeting_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Deleted meeting ID",
+            "title": "Meeting Id"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "whereby-connector.disconnect_whereby",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    },
+    {
+      "name": "create_meeting",
+      "description": "Create a new video meeting room in Whereby.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:meeting"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "end_date": {
+            "description": "ISO 8601 UTC string when the meeting expires, e.g. 2026-09-05T12:00:00Z.",
+            "title": "End Date",
+            "type": "string"
+          },
+          "room_name_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Prefix for room name.",
+            "title": "Room Name Prefix"
+          },
+          "is_locked": {
+            "default": false,
+            "description": "Require knocking to enter.",
+            "title": "Is Locked",
+            "type": "boolean"
+          },
+          "room_mode": {
+            "default": "normal",
+            "description": "normal or group (up to 200 participants).",
+            "title": "Room Mode",
+            "type": "string"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": [
+              "hostRoomUrl"
+            ],
+            "description": "Additional fields e.g. ['hostRoomUrl'].",
+            "title": "Fields"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "end_date"
+        ],
+        "title": "CreateMeetingParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "meeting_id": {
+            "description": "Meeting ID",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "room_url": {
+            "description": "Public room URL",
+            "title": "Room Url",
+            "type": "string"
+          },
+          "host_room_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Host room URL",
+            "title": "Host Room Url"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Start date ISO",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "End date ISO",
+            "title": "End Date"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "room_url"
+        ],
+        "title": "MeetingRecord",
+        "type": "object"
+      },
+      "event": "whereby-connector.create_meeting",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    },
+    {
+      "name": "get_meeting",
+      "description": "Get details of a specific Whereby meeting by ID.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "meeting_id": {
+            "description": "Whereby meeting ID.",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meeting_id"
+        ],
+        "title": "GetMeetingParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "meeting_id": {
+            "description": "Meeting ID",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "room_url": {
+            "description": "Public room URL",
+            "title": "Room Url",
+            "type": "string"
+          },
+          "host_room_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Host room URL",
+            "title": "Host Room Url"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Start date ISO",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "End date ISO",
+            "title": "End Date"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "room_url"
+        ],
+        "title": "MeetingRecord",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    },
+    {
+      "name": "delete_meeting",
+      "description": "Delete a Whereby meeting room.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "delete:meeting"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "meeting_id": {
+            "description": "Whereby meeting ID.",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meeting_id"
+        ],
+        "title": "DeleteMeetingParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "status": {
+            "description": "Status",
+            "title": "Status",
+            "type": "string"
+          },
+          "meeting_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Deleted meeting ID",
+            "title": "Meeting Id"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "whereby-connector.delete_meeting",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    },
+    {
+      "name": "audit_whereby_health",
+      "description": "Audit Whereby API connectivity and account status.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "AuditHealthParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "status": {
+            "description": "Status: healthy, degraded, or error",
+            "title": "Status",
+            "type": "string"
+          },
+          "account": {
+            "default": "Whereby Account",
+            "description": "Whereby account identifier",
+            "title": "Account",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Human-readable health summary",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "summary"
+        ],
+        "title": "HealthAuditResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_whereby-connector_chat"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 271,
+  "lifecycle": {
+    "health_check": {
+      "interval_sec": 60
+    }
+  },
+  "panels": [
+    {
+      "panel_id": "whereby_sidebar",
+      "slot": "left",
+      "title": "",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "whereby_settings",
+      "slot": "center",
+      "title": "",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    }
+  ],
+  "pricing": {
+    "model": "per_action",
+    "currency": "tokens",
+    "monthly_price": 0,
+    "revenue_split_dev": 70,
+    "free_tools": [
+      "connect_whereby",
+      "list_connections",
+      "disconnect_whereby"
+    ],
+    "tool_prices": {
+      "connect_whereby": 0,
+      "list_connections": 0,
+      "disconnect_whereby": 0,
+      "audit_whereby_health": 40,
+      "get_meeting": 8,
+      "create_meeting": 16,
+      "delete_meeting": 16
+    }
+  }
+}

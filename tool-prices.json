@@ -1,0 +1,9 @@
+{
+  "connect_whereby": 0,
+  "list_connections": 0,
+  "disconnect_whereby": 0,
+  "audit_whereby_health": 40,
+  "get_meeting": 8,
+  "create_meeting": 16,
+  "delete_meeting": 16
+}
