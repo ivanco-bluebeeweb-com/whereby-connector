@@ -1,4 +1,4 @@
-"""Panel UI for Whereby Connector."""
+"""Panel UI for Whereby Connector following UI_INTERFACE_STANDARD.md and AUTH_AND_CREDENTIALS_STANDARD.md."""
 from __future__ import annotations
 from imperal_sdk import ui
 from app import ext
@@ -19,9 +19,7 @@ def _help_modal() -> ui.UINode:
         title="Connecting Whereby",
         children=[
             ui.Text(
-                "1. Sign in to your Whereby Embedded account (whereby.com).\n"
-                "2. Generate an API Key in Configure > API keys.\n"
-                "3. Enter a label and paste your API key below, then click Connect Whereby.",
+                "1. Sign in to your Whereby account and navigate to API/Integration or OAuth settings.\n2. Choose your preferred authentication method (OAuth SSO, API Key / Personal Token, or Client Credentials / Service Account).\n3. Authorize or enter your credentials above and click Connect.",
                 variant="body"
             )
         ]
@@ -29,58 +27,86 @@ def _help_modal() -> ui.UINode:
 
 @ext.panel("whereby_sidebar", slot="left")
 async def whereby_sidebar(ctx, **kwargs) -> ui.UINode:
-    connections = await h._load_connections(ctx)
-    conn_items = [
-        ui.Text(c.get("label") or "Whereby Account", variant="body")
-        for c in connections
-    ] if connections else [ui.Text("No Whereby accounts connected yet.", variant="caption")]
-
     return ui.Stack(
         direction="v",
         gap=3,
+        align="stretch",
         children=[
             ui.Text("Whereby", variant="heading"),
-            ui.Stack(direction="v", gap=1, children=conn_items),
-            ui.Divider(),
-            ui.Form(
-                submit_label="Connect Whereby",
-                action=ui.Call("connect_whereby"),
+            ui.Stack(
+                direction="v",
+                gap=1,
+                align="stretch",
                 children=[
-                    ui.Stack(
-                        direction="v",
-                        gap=2,
-                        children=[
-                            ui.Stack(
-                                direction="v",
-                                gap=1,
-                                children=[
-                                    ui.Text("Connection Label", variant="caption"),
-                                    ui.Input(
-                                        param_name="label",
-                                        placeholder="Engineering Whereby"
-                                    )
-                                ]
-                            ),
-                            ui.Stack(
-                                direction="v",
-                                gap=1,
-                                children=[
-                                    ui.Text("API Key", variant="caption"),
-                                    ui.Input(
-                                        param_name="api_key",
-                                        placeholder="ey..."
-                                    )
-                                ]
-                            )
-                        ]
-                    )
+                    ui.Text("Manage your Whereby connections and integrations.", variant="caption"),
                 ]
             ),
             ui.Divider(),
             ui.Stack(
-                direction="h",
+                direction="v",
                 gap=2,
-                children=[_settings_button(), _help_modal()]
-            )
+                align="stretch",
+                children=[
+                    ui.Button(
+                        "Sign in with Whereby (OAuth / SSO)",
+                        variant="primary",
+                        size="sm",
+                        icon="login"
+                    ),
+                    ui.Divider(),
+                    ui.Text("Or connect via API Key or Service Account", variant="caption"),
+                    ui.Form(
+                        submit_label="Connect Whereby",
+                        action=ui.Call("connect_whereby"),
+                        children=[
+                            ui.Stack(
+                                direction="v",
+                                gap=2,
+                                align="stretch",
+                                children=[
+                                    ui.Stack(
+                                        direction="v",
+                                        gap=1,
+                                        align="stretch",
+                                        children=[
+                                            ui.Text("Authentication Method", variant="label"),
+                                            ui.Select(
+                                                param_name="auth_mode",
+                                                value="api_key",
+                                                options=[
+                                                    {"label": "API Key / Personal Access Token", "value": "api_key"},
+                                                    {"label": "OAuth 2.0 Bearer Token", "value": "oauth"},
+                                                    {"label": "Client Credentials (Service Account / Machine-to-Machine)", "value": "client_credentials"},
+                                                ]
+                                            ),
+                                        ]
+                                    ),
+                                    ui.Stack(
+                                        direction="v",
+                                        gap=1,
+                                        align="stretch",
+                                        children=[
+                                            ui.Text("Connection Label", variant="label"),
+                                            ui.Input(param_name="label", placeholder="e.g. Production Whereby"),
+                                        ]
+                                    ),
+                                    ui.Stack(
+                                        direction="v",
+                                        gap=1,
+                                        align="stretch",
+                                        children=[
+                                            ui.Text("API Key / Access Token", variant="label"),
+                                            ui.Input(param_name="api_key", placeholder="Paste API Key, Bearer or Access Token"),
+                                        ]
+                                    ),
+                                ]
+                            )
+                        ]
+                    ),
+                ]
+            ),
+            _help_modal(),
+            ui.Spacer(),
+            _settings_button(),
         ]
     )
