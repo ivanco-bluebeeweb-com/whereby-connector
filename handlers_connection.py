@@ -62,7 +62,7 @@ async def connect_whereby(ctx, params: ConnectWherebyParams) -> ActionResult:
         "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
     })
     await _save_connections(ctx, connections)
-    return ActionResult.ok(
+    return ActionResult.success(
         {"id": conn_id, "label": label, "status": "connected"},
         summary=f"Connected Whereby account '{label}' successfully."
     )
@@ -81,7 +81,7 @@ async def list_connections(ctx, params: NoParams) -> ActionResult:
         {"id": c["id"], "label": c.get("label", "Whereby Account"), "created_at": c.get("created_at", "")}
         for c in conns
     ]
-    return ActionResult.ok({"connections": items, "total": len(items)}, summary=f"Found {len(items)} Whereby connection(s).")
+    return ActionResult.success({"connections": items, "total": len(items)}, summary=f"Found {len(items)} Whereby connection(s).")
 
 @chat.function(
     "disconnect_whereby",
@@ -99,4 +99,4 @@ async def disconnect_whereby(ctx, params: DisconnectWherebyParams) -> ActionResu
     if len(remaining) == len(connections):
         return ActionResult.error(f"Connection {params.connection_id} not found.")
     await _save_connections(ctx, remaining)
-    return ActionResult.ok({"status": "disconnected"}, summary=f"Disconnected Whereby account {params.connection_id}.")
+    return ActionResult.success({"status": "disconnected"}, summary=f"Disconnected Whereby account {params.connection_id}.")

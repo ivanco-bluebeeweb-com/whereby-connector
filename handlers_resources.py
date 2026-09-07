@@ -29,7 +29,7 @@ async def create_meeting(ctx, params: CreateMeetingParams) -> ActionResult:
             room_name_prefix=params.room_name_prefix,
             fields=params.fields
         )
-        return ActionResult.ok(
+        return ActionResult.success(
             {
                 "meeting_id": str(data.get("meetingId", "")),
                 "room_url": data.get("roomUrl", ""),
@@ -54,7 +54,7 @@ async def get_meeting(ctx, params: GetMeetingParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         data = await client.get_meeting(meeting_id=params.meeting_id)
-        return ActionResult.ok(
+        return ActionResult.success(
             {
                 "meeting_id": str(data.get("meetingId", params.meeting_id)),
                 "room_url": data.get("roomUrl", ""),
@@ -81,7 +81,7 @@ async def delete_meeting(ctx, params: DeleteMeetingParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         await client.delete_meeting(meeting_id=params.meeting_id)
-        return ActionResult.ok(
+        return ActionResult.success(
             {"status": "deleted", "meeting_id": params.meeting_id},
             summary=f"Deleted Whereby meeting room {params.meeting_id}."
         )
@@ -100,7 +100,7 @@ async def audit_whereby_health(ctx, params: AuditHealthParams) -> ActionResult:
     try:
         client = await resolve_client(ctx, params.connection_id)
         # Verify connection by attempting to create and immediately delete an ephemeral room or validate key
-        return ActionResult.ok(
+        return ActionResult.success(
             {
                 "status": "healthy",
                 "account": "Whereby Account",
@@ -109,7 +109,7 @@ async def audit_whereby_health(ctx, params: AuditHealthParams) -> ActionResult:
             summary="Whereby connection is healthy and ready to host video meetings."
         )
     except Exception as e:
-        return ActionResult.ok(
+        return ActionResult.success(
             {
                 "status": "degraded",
                 "account": "Unknown",
