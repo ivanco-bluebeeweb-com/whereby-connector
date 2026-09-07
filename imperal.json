@@ -585,5 +585,12 @@
       "create_meeting": 16,
       "delete_meeting": 16
     }
-  }
+  },
+  "secrets": [
+    {
+      "name": "whereby_connections",
+      "description": "Stored encrypted connections and credentials for whereby-connector",
+      "required": false
+    }
+  ]
 }
