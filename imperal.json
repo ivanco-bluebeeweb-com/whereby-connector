@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.13.1",
+  "sdk_version": "6.21.0",
   "app_id": "whereby-connector",
   "version": "0.1.0",
   "name": "Whereby",
@@ -540,12 +540,22 @@
   "signals": [],
   "schedules": [],
   "required_scopes": [],
-  "icon_size_bytes": 271,
+  "icon_size_bytes": 1841,
   "lifecycle": {
     "health_check": {
       "interval_sec": 60
     }
   },
+  "secrets": [
+    {
+      "name": "whereby_connections",
+      "description": "Stored encrypted connections and credentials for whereby-connector",
+      "required": false,
+      "write_mode": "user",
+      "max_bytes": 4096,
+      "scope": "user"
+    }
+  ],
   "panels": [
     {
       "panel_id": "whereby_sidebar",
@@ -554,7 +564,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "whereby_settings",
@@ -563,7 +575,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     }
   ],
   "pricing": {
@@ -585,12 +599,5 @@
       "create_meeting": 16,
       "delete_meeting": 16
     }
-  },
-  "secrets": [
-    {
-      "name": "whereby_connections",
-      "description": "Stored encrypted connections and credentials for whereby-connector",
-      "required": false
-    }
-  ]
+  }
 }
